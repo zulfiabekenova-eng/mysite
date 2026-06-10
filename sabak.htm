@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мультимедианы енгізу - Интерактивті оқу</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Қазақ тілін толық қолдайтын қаріптер -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --cobalt: #0047AB;
+            --cobalt-dark: #002e6e;
+            --cobalt-light: #0284c7;
+            --sky-gradient-start: #f0f9ff;
+            --sky-gradient-end: #e0f2fe;
+            --accent: #0284c7;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, var(--sky-gradient-start) 0%, #bae6fd 50%, var(--sky-gradient-end) 100%);
+            color: #1e293b;
+            min-height: 100vh;
+            margin: 0;
+            background-attachment: fixed;
+        }
+
+        .glass-sidebar {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(14, 165, 233, 0.15);
+            box-shadow: 4px 0 24px rgba(14, 165, 233, 0.08);
+            overflow-y: auto;
+        }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 2rem;
+            box-shadow: 0 10px 30px rgba(14, 165, 233, 0.05);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .main-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 15px 35px rgba(14, 165, 233, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .objective-item {
+            background: rgba(255, 255, 255, 0.65);
+            border-left: 5px solid var(--accent);
+            padding: 1.5rem;
+            border-radius: 1.25rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            height: 100%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+        }
+
+        .objective-icon {
+            font-size: 1.75rem;
+            min-width: 3rem;
+            height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(2, 132, 199, 0.1);
+            border-radius: 1rem;
+        }
+
+        .simulator-card {
+            background: #ffffff;
+            border-radius: 2rem;
+            box-shadow: 0 15px 35px rgba(14, 165, 233, 0.08);
+            color: #1e293b;
+            border: 1px solid rgba(14, 165, 233, 0.1);
+        }
+
+        .nav-button {
+            position: relative;
+            transition: all 0.3s ease;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .nav-button:hover {
+            background: rgba(2, 132, 199, 0.08);
+            color: var(--cobalt);
+        }
+
+        .nav-button.active {
+            background: linear-gradient(90deg, var(--cobalt-light), var(--cobalt));
+            color: white;
+            box-shadow: 0 8px 20px rgba(2, 132, 199, 0.3);
+            transform: scale(1.03);
+        }
+
+        .preview-window {
+            background: #f8fafc;
+            border-radius: 1.5rem;
+            min-height: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            border: 2px dashed #cbd5e1;
+            padding: 1.5rem;
+        }
+
+        .code-editor {
+            background: #0f172a;
+            border-radius: 1.5rem;
+            border: 2px solid rgba(14, 165, 233, 0.3);
+            font-family: 'JetBrains Mono', monospace;
+            color: #f8fafc;
+            overflow-x: auto;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15);
+        }
+
+        .accent-text {
+            color: var(--cobalt);
+            background: linear-gradient(120deg, var(--cobalt), var(--cobalt-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        @keyframes tableRowIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .animate-row {
+            animation: tableRowIn 0.5s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(15px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .animate-slide {
+            animation: slideIn 0.6s ease-out forwards;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--sky-gradient-start); }
+        ::-webkit-scrollbar-thumb { background: var(--cobalt-light); border-radius: 10px; }
+    </style>
+</head>
+<body class="flex flex-col lg:flex-row min-h-screen">
+
+    <!-- Mobile Nav -->
+    <div class="lg:hidden p-5 glass-sidebar sticky top-0 z-[100] flex justify-between items-center border-b border-sky-100">
+        <span class="text-2xl font-black uppercase tracking-tighter text-blue-800">Ашық сабақ</span>
+        <button id="mobile-toggle" class="text-3xl text-blue-900 focus:outline-none">☰</button>
+    </div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-80 glass-sidebar fixed inset-y-0 left-0 z-50 transform -translate-x-full lg:translate-x-0 transition-transform duration-500 ease-in-out p-8 flex flex-col h-screen">
+        <div class="mb-10">
+            <h1 class="text-3xl font-black uppercase tracking-tighter text-slate-800">
+                АШЫҚ <span class="accent-text">САБАҚ</span>
+            </h1>
+        </div>
+
+        <nav class="space-y-3 flex-1">
+            <button onclick="showSection('intro')" id="btn-intro" class="nav-button active w-full text-left px-6 py-4 rounded-2xl flex items-center gap-4">
+                <span class="text-2xl">⚡</span> Басты бет
+            </button>
+            <div class="py-4">
+                <p class="text-[10px] font-black text-blue-500 uppercase tracking-[0.3em] mb-4 opacity-75">Мәзір</p>
+                <div class="space-y-2">
+                    <button onclick="showSection('img')" id="btn-img" class="nav-button w-full text-left px-6 py-4 rounded-2xl flex items-center gap-4">
+                        <span class="text-2xl">🖼️</span> &lt;img&gt; Тегі
+                    </button>
+                    <button onclick="showSection('audio')" id="btn-audio" class="nav-button w-full text-left px-6 py-4 rounded-2xl flex items-center gap-4">
+                        <span class="text-2xl">🔊</span> &lt;audio&gt; Тегі
+                    </button>
+                    <button onclick="showSection('video')" id="btn-video" class="nav-button w-full text-left px-6 py-4 rounded-2xl flex items-center gap-4">
+                        <span class="text-2xl">🎥</span> &lt;video&gt; Тегі
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 lg:ml-80 p-6 lg:p-12 max-w-[1600px] mx-auto w-full">
+        <header class="mb-8 animate-slide">
+            <h2 class="text-4xl lg:text-5xl font-black leading-none uppercase tracking-tighter text-slate-800">
+                Мультимедианы <br> <span class="accent-text">енгізу</span>
+            </h2>
+        </header>
+
+        <!-- Intro Section -->
+        <section id="section-intro" class="space-y-10 animate-slide" style="animation-delay: 0.1s">
+            <div class="flex flex-col gap-8">
+                <div class="main-card p-8 lg:p-10">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 text-slate-700">
+                        <!-- Оқу мақсаты -->
+                        <div class="objective-item">
+                            <div class="objective-icon">🎯</div>
+                            <div>
+                                <h4 class="text-[11px] font-black text-blue-600 uppercase tracking-[0.2em] mb-2">Оқу мақсаты: 10.4.2.4</h4>
+                                <p class="text-base lg:text-lg font-bold leading-snug text-slate-800">
+                                    Веб-бетте мультимедиа нысандарын енгізу үшін HTML тегтерін қолдану.
+                                </p>
+                            </div>
+                        </div>
+                        <!-- Сабақтың мақсаты -->
+                        <div class="objective-item">
+                            <div class="objective-icon">✅</div>
+                            <div class="flex-1">
+                                <h4 class="text-[11px] font-black text-blue-600 uppercase tracking-[0.2em] mb-3">Сабақтың мақсаты:</h4>
+                                <ul class="text-sm font-semibold leading-relaxed space-y-2 list-none text-slate-800">
+                                    <li>— Оқушыларға HTML-де мультимедиа нысандарын енгізу жолдарын үйрету.</li>
+                                    <li>— &lt;audio&gt;, &lt;video&gt;, &lt;img&gt; тегтерін қолдану арқылы веб-бетке мультимедиа элементтерін қосу дағдыларын қалыптастыру.</li>
+                                    <li>— Мультимедианы тиімді қолдану арқылы веб-беттердің тартымдылығын арттыру.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative rounded-[2.5rem] overflow-hidden shadow-xl h-[450px] border-4 border-white">
+                    <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1200&q=80" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-1000" alt="Информатика кабинеті">
+                    <div class="absolute inset-0 bg-gradient-to-t from-sky-900/40 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-8 left-10">
+                        <div class="flex gap-3">
+                            <span class="w-3 h-3 rounded-full bg-red-500 shadow-lg"></span>
+                            <span class="w-3 h-3 rounded-full bg-yellow-500 shadow-lg"></span>
+                            <span class="w-3 h-3 rounded-full bg-green-500 shadow-lg"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Simulator Section -->
+        <section id="simulator-container" class="hidden space-y-10 animate-slide">
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-8">
+                <!-- Left panel: Control parameters and HTML Code viewer -->
+                <div class="xl:col-span-5 space-y-6">
+                    <div class="simulator-card p-8">
+                        <div class="flex items-center gap-4 mb-8 border-b border-slate-100 pb-4">
+                            <span id="sim-icon" class="text-4xl">🛠️</span>
+                            <h3 id="sim-title" class="text-xl lg:text-2xl font-black text-slate-800 uppercase tracking-tight">Параметрлер</h3>
+                        </div>
+                        <div id="sim-controls" class="space-y-4"></div>
+                    </div>
+
+                    <div class="code-editor p-6">
+                        <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
+                            <p class="text-xs font-bold text-sky-400 uppercase tracking-widest">HTML SOURCE CODE</p>
+                            <div class="flex gap-2">
+                                <span class="w-3 h-3 rounded-full bg-red-500/50"></span>
+                                <span class="w-3 h-3 rounded-full bg-yellow-500/50"></span>
+                                <span class="w-3 h-3 rounded-full bg-green-500/50"></span>
+                            </div>
+                        </div>
+                        <div id="html-code" class="text-sm lg:text-base leading-relaxed whitespace-pre font-medium tracking-wide"></div>
+                    </div>
+                </div>
+
+                <!-- Right panel: Interactive Live Preview, Table properties and Nuances tips -->
+                <div class="xl:col-span-7 space-y-8">
+                    <div class="main-card p-8 bg-white/90">
+                        <h3 class="text-xl font-black mb-6 flex items-center gap-3 text-slate-800">
+                            <span class="w-4 h-4 rounded-full bg-blue-600 animate-pulse"></span>
+                            Нәтиже:
+                        </h3>
+                        <div id="preview-box" class="preview-window"></div>
+                    </div>
+
+                    <!-- Attribute table component redesigned for light theme contrast -->
+                    <div class="main-card overflow-hidden bg-white/80 border border-sky-100 shadow-sm">
+                        <div class="bg-gradient-to-r from-blue-700 to-sky-600 px-6 py-4 text-white">
+                            <h4 class="text-base font-bold uppercase tracking-wider">📋 Атрибуттар анықтамасы</h4>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead class="bg-slate-50 text-xs font-black uppercase text-blue-700 tracking-widest border-b border-sky-100">
+                                    <tr>
+                                        <th class="px-6 py-4">Атрибут</th>
+                                        <th class="px-6 py-4">Қызметі</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attribute-table-body" class="divide-y divide-sky-100/50"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Teacher recommendation block -->
+                    <div id="nuance-box" class="main-card p-6 bg-sky-50 border-l-8 border-sky-500">
+                        <h4 class="text-xs font-black text-sky-700 uppercase mb-2 tracking-widest">💡 Мұғалім кеңесі:</h4>
+                        <p id="nuance-text" class="text-base lg:text-lg font-bold italic leading-relaxed text-slate-800"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const data = {
+            img: {
+                icon: "🖼️",
+                title: "<img> Тегінің симуляторы",
+                tag: "img",
+                nuance: "Суреттің 'alt' атрибутын ешқашан ұмытпаңыз! Бұл сурет ашылмай қалғанда оның орнына шығатын мәтін үшін қажет.",
+                attributes: [
+                    { name: 'src', type: 'text', default: 'https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?w=600&q=80', desc: 'Сурет файлының URL-і' },
+                    { name: 'alt', type: 'text', default: 'Ғарыш бейнесі', desc: 'Балама мәтін' },
+                    { name: 'width', type: 'range', min: 150, max: 600, default: 450, desc: 'Ені (пиксель)' },
+                    { name: 'height', type: 'range', min: 100, max: 500, default: 300, desc: 'Биіктігі (пиксель)' }
+                ],
+                table: [
+                    ['src', 'Файлдың мекенжайы (URL). Ең маңызды атрибут.'],
+                    ['alt', 'Сурет жүктелмесе көрсетіленін мәтін.'],
+                    ['width', 'Суреттің көлденең өлшемі (px).'],
+                    ['height', 'Суреттің тік өлшемі (px).']
+                ]
+            },
+            audio: {
+                icon: "🔊",
+                title: "<audio> Тегінің симуляторы",
+                tag: "audio",
+                nuance: "Заманауи браузерлерде аудио автоматты ойнауы үшін (autoplay), ол міндетті түрде дыбыссыз (muted) болуы керек.",
+                attributes: [
+                    { name: 'src', type: 'hidden', default: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3', desc: 'Аудио файл URL' },
+                    { name: 'controls', type: 'checkbox', default: true, desc: 'Интерфейсті көрсету' },
+                    { name: 'autoplay', type: 'checkbox', default: false, desc: 'Авто-ойнату' },
+                    { name: 'loop', type: 'checkbox', default: false, desc: 'Қайталау' },
+                    { name: 'muted', type: 'checkbox', default: false, desc: 'Дыбыссыз режим' }
+                ],
+                table: [
+                    ['controls', 'Ойнату, тоқтату және дыбыс реттегіш панелін қосады.'],
+                    ['autoplay', 'Бет ашылғанда аудионы бірден бастайды.'],
+                    ['loop', 'Аудио аяқталған соң басынан қайтарады.'],
+                    ['src', 'Аудио файлдың орналасқан жері.']
+                ]
+            },
+            video: {
+                icon: "🎥",
+                title: "<video> Тегінің симуляторы",
+                tag: "video",
+                nuance: "Видео тегінің ішінде 'poster' атрибутын қолдансаңыз, видео қосылғанға дейін мұқаба (сурет) тұрады.",
+                attributes: [
+                    { name: 'src', type: 'hidden', default: 'https://www.w3schools.com/html/mov_bbb.mp4', desc: 'Видео файл URL' },
+                    { name: 'controls', type: 'checkbox', default: true, desc: 'Интерфейсті қосу' },
+                    { name: 'width', type: 'range', min: 300, max: 600, default: 550, desc: 'Видео ені' },
+                    { name: 'autoplay', type: 'checkbox', default: false, desc: 'Авто-ойнату' },
+                    { name: 'muted', type: 'checkbox', default: true, desc: 'Дыбысты өшіру' }
+                ],
+                table: [
+                    ['src', 'Бейнефайлдың URL мекенжайы.'],
+                    ['controls', 'Видеоны басқару элементтерін шығарады.'],
+                    ['width', 'Бейне ойнатқыш терезесінің ені.'],
+                    ['muted', 'Видеоны үнсіз режимде қосу.']
+                ]
+            }
+        };
+
+        let currentType = 'img';
+        const state = {};
+
+        function showSection(type) {
+            if(window.innerWidth < 1024) document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.querySelectorAll('.nav-button').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById('btn-' + type);
+            if(activeBtn) activeBtn.classList.add('active');
+
+            if (type === 'intro') {
+                document.getElementById('section-intro').classList.remove('hidden');
+                document.getElementById('simulator-container').classList.add('hidden');
+                return;
+            }
+
+            currentType = type;
+            document.getElementById('section-intro').classList.add('hidden');
+            document.getElementById('simulator-container').classList.remove('hidden');
+            initSimulator(type);
+        }
+
+        function initSimulator(type) {
+            const config = data[type];
+            document.getElementById('sim-title').innerText = config.title;
+            document.getElementById('sim-icon').innerText = config.icon;
+            document.getElementById('nuance-text').innerText = config.nuance;
+            
+            const controlsDiv = document.getElementById('sim-controls');
+            controlsDiv.innerHTML = '';
+            
+            Object.keys(state).forEach(key => delete state[key]);
+
+            config.attributes.forEach(attr => {
+                state[attr.name] = attr.default;
+                if (attr.type === 'hidden') return;
+
+                const wrapper = document.createElement('div');
+                if (attr.type === 'checkbox') {
+                    wrapper.className = "flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-150 hover:bg-slate-100 transition-all shadow-sm";
+                    wrapper.innerHTML = `
+                        <div class="flex flex-col text-slate-800">
+                            <span class="font-bold text-sm">${attr.name}</span>
+                            <span class="text-[10px] text-blue-600 font-bold uppercase tracking-widest mt-0.5">${attr.desc}</span>
+                        </div>
+                        <input type="checkbox" ${attr.default ? 'checked' : ''} onchange="updateState('${attr.name}', this.checked)" class="w-6 h-6 rounded-lg cursor-pointer accent-blue-600">
+                    `;
+                } else if (attr.type === 'range') {
+                    wrapper.className = "p-4 rounded-2xl bg-slate-50 border border-slate-150 text-slate-800";
+                    wrapper.innerHTML = `
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="font-bold text-sm">${attr.name}</span>
+                            <span id="val-${attr.name}" class="bg-blue-600 text-white px-2 py-0.5 rounded-lg text-xs font-bold font-mono">${attr.default}px</span>
+                        </div>
+                        <input type="range" min="${attr.min}" max="${attr.max}" value="${attr.default}" oninput="updateState('${attr.name}', this.value)" class="w-full h-2 bg-slate-200 rounded-full appearance-none accent-blue-600">
+                    `;
+                } else {
+                    wrapper.className = "p-4 rounded-2xl bg-slate-50 border border-slate-150 text-slate-800";
+                    wrapper.innerHTML = `
+                        <span class="block font-bold text-sm mb-1">${attr.name}</span>
+                        <input type="text" value="${attr.default}" oninput="updateState('${attr.name}', this.value)" class="w-full bg-white border border-slate-200 rounded-xl p-3 text-sm font-semibold focus:ring-2 focus:ring-blue-500 outline-none">
+                    `;
+                }
+                controlsDiv.appendChild(wrapper);
+            });
+
+            // Populate property dictionary table
+            const tableBody = document.getElementById('attribute-table-body');
+            tableBody.innerHTML = '';
+            config.table.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                tr.className = `animate-row hover:bg-sky-50/50 transition-colors`;
+                tr.style.animationDelay = `${index * 0.1}s`;
+                tr.innerHTML = `
+                    <td class="px-6 py-4 font-mono text-blue-600 font-bold text-sm border-r border-sky-100/30">#${row[0]}</td>
+                    <td class="px-6 py-4 text-slate-700 text-sm font-semibold leading-relaxed">${row[1]}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+
+            renderPreview();
+        }
+
+        function updateState(key, val) {
+            state[key] = val;
+            const valLabel = document.getElementById('val-' + key);
+            if(valLabel) valLabel.innerText = val + 'px';
+            renderPreview();
+        }
+
+        function renderPreview() {
+            const previewBox = document.getElementById('preview-box');
+            const codeBox = document.getElementById('html-code');
+            const config = data[currentType];
+            
+            // Code block styling
+            let htmlCode = `<span class="text-pink-400">&lt;${config.tag}</span>\n`;
+            const el = document.createElement(config.tag);
+            
+            Object.keys(state).forEach(key => {
+                const val = state[key];
+                if (val === true) {
+                    htmlCode += `  <span class="text-yellow-400">${key}</span>\n`;
+                    el.setAttribute(key, '');
+                } else if (val !== false && val !== '') {
+                    htmlCode += `  <span class="text-yellow-400">${key}</span>=<span class="text-green-400">"${val}"</span>\n`;
+                    el.setAttribute(key, val);
+                }
+            });
+
+            if (currentType === 'img') {
+                htmlCode += `<span class="text-pink-400">/&gt;</span>`;
+            } else {
+                htmlCode += `<span class="text-pink-400">&gt;</span>\n  [Мультимедиа файлы]\n<span class="text-pink-400">&lt;/${config.tag}&gt;</span>`;
+            }
+
+            el.className = (currentType === 'audio' || currentType === 'video') ? "max-w-full rounded-2xl shadow-xl scale-105" : "rounded-2xl shadow-xl transition-transform duration-500 max-h-[300px] object-contain";
+            previewBox.innerHTML = ''; 
+            previewBox.appendChild(el);
+            
+            codeBox.innerHTML = htmlCode;
+        }
+
+        // Toggle Sidebar Navigation on Mobile
+        document.getElementById('mobile-toggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('-translate-x-full');
+        });
+
+        // Load introduction on window loading completes
+        window.onload = () => showSection('intro');
+    </script>
+</body>
+</html>

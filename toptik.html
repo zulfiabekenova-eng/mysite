@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Threads әдісі: Топтық жұмыс (Информатика)</title>
+    <!-- Google Fonts: Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind Custom Configuration for Sky-Blue theme and animations -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.08)',
+                        'glass-hover': '0 12px 40px 0 rgba(31, 38, 135, 0.15)',
+                    },
+                    backdropBlur: {
+                        'xs': '2px',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Ақшыл аспан-көк нәзік градиентті фон */
+        body {
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #e0e7ff 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        /* Glassmorphism стилі */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* Жарқыраған animated title */
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 10px rgba(59, 130, 246, 0.3), 0 0 20px rgba(59, 130, 246, 0.2); }
+            50% { text-shadow: 0 0 20px rgba(99, 102, 241, 0.6), 0 0 30px rgba(99, 102, 241, 0.4); }
+        }
+        .glowing-title {
+            animation: glow 3s infinite ease-in-out;
+        }
+
+        /* Иконкалардың жарқырау анимациясы */
+        .glowing-icon {
+            transition: all 0.4s ease;
+        }
+        .glowing-icon:active, .glowing-icon.clicked {
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 15px rgba(59, 130, 246, 0.8));
+        }
+
+        /* Тапсырма аяқталғандағы жасыл түске өту */
+        .completed-card {
+            background: rgba(240, 253, 250, 0.85) !important;
+            border-color: rgba(16, 185, 129, 0.4) !important;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.1) !important;
+        }
+    </style>
+</head>
+<body class="text-slate-800 font-sans antialiased pb-12">
+
+    <!-- Басты контейнер -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        
+        <!-- HEADER БӨЛІМІ (Glassmorphism) -->
+        <header class="glass-card rounded-3xl p-6 mb-8 shadow-glass flex flex-col md:flex-row items-center justify-between gap-4 transition-all duration-300">
+            <div class="flex items-center gap-4">
+                <div class="p-3 bg-blue-500/10 rounded-2xl text-blue-600 animate-pulse text-3xl">
+                    👥
+                </div>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight glowing-title">
+                        Threads әдісі: <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Топтық жұмыс</span>
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">Веб-дизайн және HTML негіздері (Информатика сабағы)</p>
+                </div>
+            </div>
+
+            <!-- Таймер бөлімі -->
+            <div class="flex items-center gap-3 bg-white/80 border border-slate-200/60 px-5 py-2.5 rounded-2xl shadow-sm">
+                <span class="text-2xl">⏳</span>
+                <div>
+                    <div class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Қалған уақыт</div>
+                    <div id="timer" class="text-xl sm:text-2xl font-bold font-mono text-red-500 tracking-widest">07:00</div>
+                </div>
+                <button id="toggleTimerBtn" class="ml-2 bg-slate-100 hover:bg-slate-200 text-slate-600 p-1.5 rounded-lg transition" title="Таймерді тоқтату/қосу">
+                    <svg id="timerIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- ӘДІСТЕМЕЛІК ТҮСІНДІРМЕ (Threads әдісі логикасы) -->
+        <div class="glass-card rounded-2xl p-5 mb-8 border-l-4 border-indigo-500 flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
+            <div class="space-y-1">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-indigo-600">Threads (Жіптер) әдісінің логикасы</h2>
+                <p class="text-sm text-slate-600">
+                    Әр топ өзіне берілген зерттеу тақырыбы мен бағалау критерийлерін орындайды. Оқушылар өз талқылаулары мен HTML кодтарын жазып жібереді. Мұғалім барлық топтың прогресін экраннан тікелей бақылап, бірлесе талдайды.
+                </p>
+            </div>
+            <div class="flex gap-2 w-full md:w-auto shrink-0 justify-end">
+                <span class="px-3 py-1.5 bg-indigo-50 text-indigo-600 text-xs font-semibold rounded-full border border-indigo-100">👥 Белсенді топтық талқылау</span>
+                <span class="px-3 py-1.5 bg-emerald-50 text-emerald-600 text-xs font-semibold rounded-full border border-emerald-100">💻 Тікелей экранда көрсету</span>
+            </div>
+        </div>
+
+        <!-- НЕГІЗГІ БӨЛІМ (3 Интерактивті карточка) -->
+        <main class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
+            
+            <!-- 1-ТОП: АУДИО -->
+            <section id="card-1" class="glass-card rounded-3xl p-6 shadow-glass hover:shadow-glass-hover transition-all duration-300 flex flex-col justify-between border border-white/60">
+                <div>
+                    <!-- Топ тақырыбы және Иконка -->
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-700 text-xs font-bold uppercase rounded-full">1-Топ</span>
+                        <button onclick="animateIcon(this)" class="glowing-icon text-3xl focus:outline-none p-2 bg-blue-50 hover:bg-blue-100 rounded-xl transition" title="Иконканы басып жарқыратыңыз!">🔊</button>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">«АУДИО» тобы</h3>
+                    
+                    <!-- Мәселе мен зерттеу -->
+                    <div class="bg-white/50 border border-slate-100 rounded-2xl p-4 mb-4 space-y-3">
+                        <div>
+                            <span class="text-xs font-bold text-red-500 uppercase tracking-wider">Мәселе:</span>
+                            <p class="text-sm text-slate-700 font-medium">“Автоматты музыка пайдаланушыға кедергі келтіруі мүмкін.”</p>
+                        </div>
+                        <div class="border-t border-dashed border-slate-200 pt-2">
+                            <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Зерттеу сұрағы:</span>
+                            <p class="text-sm text-slate-700 font-semibold italic">“Ыңғайлы аудио плеерді қалай жасау керек?”</p>
+                        </div>
+                    </div>
+
+                    <!-- Критерийлер (Progress Tracking) -->
+                    <div class="space-y-3 mb-6">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Бағалау критерийлері:</h4>
+                        <div class="space-y-2.5">
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" onchange="updateProgress(1)" class="todo-1 w-5 h-5 rounded text-blue-600 focus:ring-blue-400 border-slate-300 mt-0.5 transition">
+                                <span class="text-sm text-slate-600 group-hover:text-slate-800 transition">Мультимедиа ерекшеліктерін анықтау</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" onchange="updateProgress(1)" class="todo-1 w-5 h-5 rounded text-blue-600 focus:ring-blue-400 border-slate-300 mt-0.5 transition">
+                                <span class="text-sm text-slate-600 group-hover:text-slate-800 transition">HTML аудио кодтарын дұрыс жазу</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" onchange="updateProgress(1)" class="todo-1 w-5 h-5 rounded text-blue-600 focus:ring-blue-400 border-slate-300 mt-0.5 transition">
+                                <span class="text-sm text-slate-600 group-hover:text-slate-800 transition">Атрибуттарды (controls, autoplay) қолдану</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Прогресс және жазба қалдыру өрісі -->
+                <div class="space-y-4 pt-4 border-t border-slate-200/50">
+                    <div class="flex justify-between items-center text-sm font-bold">
+                        <span class="text-slate-500">Топ прогресі:</span>
+                        <span id="score-1" class="text-blue-600">0/3 ұпай</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                        <div id="progress-bar-1" class="bg-gradient-to-r from-blue-500 to-indigo-500 h-2.5 w-0 transition-all duration-500 rounded-full"></div>
+                    </div>
+
+                    <!-- Топтың жазба жазу өрісі -->
+                    <div class="mt-4">
+                        <label class="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">Зерттеу жауабы және HTML коды:</label>
+                        <textarea id="note-input-1" rows="3" placeholder="Осы жерге шешім мен кодты жазыңыз..." class="w-full text-sm p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/50 bg-white/90 font-mono"></textarea>
+                        <button onclick="submitGroupData(1)" class="w-full mt-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs py-2 px-4 rounded-xl transition duration-200 shadow-sm flex items-center justify-center gap-1">
+                            <span>🚀 Жауапты жіберу</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2-ТОП: ГРАФИКА -->
+            <section id="card-2" class="glass-card rounded-3xl p-6 shadow-glass hover:shadow-glass-hover transition-all duration-300 flex flex-col justify-between border border-white/60">
+                <div>
+                    <!-- Топ тақырыбы және Иконка -->
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 bg-indigo-100 text-indigo-700 text-xs font-bold uppercase rounded-full">2-Топ</span>
+                        <button onclick="animateIcon(this)" class="glowing-icon text-3xl focus:outline-none p-2 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition" title="Иконканы басып жарқыратыңыз!">🎨</button>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">«ГРАФИКА» тобы</h3>
+                    
+                    <!-- Мәселе мен зерттеу -->
+                    <div class="bg-white/50 border border-slate-100 rounded-2xl p-4 mb-4 space-y-3">
+                        <div>
+                            <span class="text-xs font-bold text-red-500 uppercase tracking-wider">Мәселе:</span>
+                            <p class="text-sm text-slate-700 font-medium">“Сапалы суреттер сайт жылдамдығын төмендетеді.”</p>
+                        </div>
+                        <div class="border-t border-dashed border-slate-200 pt-2">
+                            <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Зерттеу сұрағы:</span>
+                            <p class="text-sm text-slate-700 font-semibold italic">“Сапаны сақтап, сурет өлшемін қалай азайтуға болады?”</p>
+                        </div>
+                    </div>
+
+                    <!-- Критерийлер (Progress Tracking) -->
+                    <div class="space-y-3 mb-6">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Бағалау критерийлері:</h4>
+                        <div class="space-y-2.5">
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" onchange="updateProgress(2)" class="todo-2 w-5 h-5 rounded text-indigo-600 focus:ring-indigo-400 border-slate-300 mt-0.5 transition">
+                                <span class="text-sm text-slate-600 group-hover:text-slate-800 transition">Графикалық форматтарды салыстыру</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" onchange="updateProgress(2)" class="todo-2 w-5 h-5 rounded text-indigo-600 focus:ring-indigo-400 border-slate-300 mt-0.5 transition">
+                                <span class="text-sm text-slate-600 group-hover:text-slate-800 transition">HTML сурет кодтарын дұрыс жазу</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" onchange="updateProgress(2)" class="todo-2 w-5 h-5 rounded text-indigo-600 focus:ring-indigo-400 border-slate-300 mt-0.5 transition">
+                                <span class="text-sm text-slate-600 group-hover:text-slate-800 transition">Сурет өлшемі атрибуттарын (alt, width) қолдану</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Прогресс және жазба қалдыру өрісі -->
+                <div class="space-y-4 pt-4 border-t border-slate-200/50">
+                    <div class="flex justify-between items-center text-sm font-bold">
+                        <span class="text-slate-500">Топ прогресі:</span>
+                        <span id="score-2" class="text-indigo-600">0/3 ұпай</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                        <div id="progress-bar-2" class="bg-gradient-to-r from-indigo-500 to-violet-500 h-2.5 w-0 transition-all duration-500 rounded-full"></div>
+                    </div>
+
+                    <!-- Топтың жазба жазу өрісі -->
+                    <div class="mt-4">
+                        <label class="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">Зерттеу жауабы және HTML коды:</label>
+                        <textarea id="note-input-2" rows="3" placeholder="Осы жерге шешім мен кодты жазыңыз..." class="w-full text-sm p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 bg-white/90 font-mono"></textarea>
+                        <button onclick="submitGroupData(2)" class="w-full mt-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2 px-4 rounded-xl transition duration-200 shadow-sm flex items-center justify-center gap-1">
+                            <span>🚀 Жауапты жіберу</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3-ТОП: ВИДЕО -->
+            <section id="card-3" class="glass-card rounded-3xl p-6 shadow-glass hover:shadow-glass-hover transition-all duration-300 flex flex-col justify-between border border-white/60">
+                <div>
+                    <!-- Топ тақырыбы және Иконка -->
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 bg-violet-100 text-violet-700 text-xs font-bold uppercase rounded-full">3-Топ</span>
+                        <button onclick="animateIcon(this)" class="glowing-icon text-3xl focus:outline-none p-2 bg-violet-50 hover:bg-violet-100 rounded-xl transition" title="Иконканы басып жарқыратыңыз!">🎬</button>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2">«ВИДЕО» тобы</h3>
+                    
+                    <!-- Мәселе мен зерттеу -->
+                    <div class="bg-white/50 border border-slate-100 rounded-2xl p-4 mb-4 space-y-3">
+                        <div>
+                            <span class="text-xs font-bold text-red-500 uppercase tracking-wider">Мәселе:</span>
+                            <p class="text-sm text-slate-700 font-medium">“Видео файлдардың жүктелуі браузерде ұзаққа созылуы мүмкін.”</p>
+                        </div>
+                        <div class="border-t border-dashed border-slate-200 pt-2">
+                            <span class="text-xs font-bold text-violet-600 uppercase tracking-wider">Зерттеу сұрағы:</span>
+                            <p class="text-sm text-slate-700 font-semibold italic">“Видео жүктелгенше пайдаланушыға не көрсеткен дұрыс?”</p>
+                        </div>
+                    </div>
+
+                    <!-- Критерийлер (Progress Tracking) -->
+                    <div class="space-y-3 mb-6">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Бағалау критерийлері:</h4>
+                        <div class="space-y-2.5">
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" onchange="updateProgress(3)" class="todo-3 w-5 h-5 rounded text-violet-600 focus:ring-violet-400 border-slate-300 mt-0.5 transition">
+                                <span class="text-sm text-slate-600 group-hover:text-slate-800 transition">Видео тегінің маңызы мен рөлі</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" onchange="updateProgress(3)" class="todo-3 w-5 h-5 rounded text-violet-600 focus:ring-violet-400 border-slate-300 mt-0.5 transition">
+                                <span class="text-sm text-slate-600 group-hover:text-slate-800 transition">HTML видео кодтарын дұрыс жазу</span>
+                            </label>
+                            <label class="flex items-start gap-3 cursor-pointer group">
+                                <input type="checkbox" onchange="updateProgress(3)" class="todo-3 w-5 h-5 rounded text-violet-600 focus:ring-violet-400 border-slate-300 mt-0.5 transition">
+                                <span class="text-sm text-slate-600 group-hover:text-slate-800 transition">Атрибуттарды (poster, controls, loop) қолдану</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Прогресс және жазба қалдыру өрісі -->
+                <div class="space-y-4 pt-4 border-t border-slate-200/50">
+                    <div class="flex justify-between items-center text-sm font-bold">
+                        <span class="text-slate-500">Топ прогресі:</span>
+                        <span id="score-3" class="text-violet-600">0/3 ұпай</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                        <div id="progress-bar-3" class="bg-gradient-to-r from-violet-500 to-fuchsia-500 h-2.5 w-0 transition-all duration-500 rounded-full"></div>
+                    </div>
+
+                    <!-- Топтың жазба жазу өрісі -->
+                    <div class="mt-4">
+                        <label class="block text-xs font-bold text-slate-500 mb-1 uppercase tracking-wider">Зерттеу жауабы және HTML коды:</label>
+                        <textarea id="note-input-3" rows="3" placeholder="Осы жерге шешім мен кодты жазыңыз..." class="w-full text-sm p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-violet-500/50 bg-white/90 font-mono"></textarea>
+                        <button onclick="submitGroupData(3)" class="w-full mt-2 bg-violet-600 hover:bg-violet-700 text-white font-semibold text-xs py-2 px-4 rounded-xl transition duration-200 shadow-sm flex items-center justify-center gap-1">
+                            <span>🚀 Жауапты жіберу</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- МҰҒАЛІМ РЕЖИМІ: БАҚЫЛАУ ПАНЕЛІ (Teacher Dashboard) -->
+        <section class="glass-card rounded-3xl p-6 mb-8 border border-slate-200/80 shadow-glass">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 bg-rose-100 text-rose-700 text-xs font-extrabold uppercase rounded">Мұғалім Режимі</span>
+                        <span class="text-emerald-500 animate-pulse text-xs font-semibold">● Тікелей эфир</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mt-1">🖥️ Топтардың жауаптары мен нәтижелері</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Оқушылар "Жауапты жіберу" батырмасын басқанда, деректер бірден осы жерге шығады.</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="clearDashboard()" class="bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-500 text-xs font-semibold py-2 px-4 rounded-xl border border-slate-200 transition">
+                        🔄 Тазарту
+                    </button>
+                    <button onclick="exportResults()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 px-4 rounded-xl transition shadow-md flex items-center gap-1">
+                        💾 Нәтижені Сақтау (Export)
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3 топтың нәтижелері көрсетілетін панель -->
+            <div id="results-dashboard" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- 1-Топтың бақылауы -->
+                <div class="bg-white/80 border border-slate-200 rounded-2xl p-4 transition duration-300">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-sm font-bold text-blue-600">🔊 «АУДИО» топ нәтижесі</span>
+                        <span id="score-badge-1" class="text-xs bg-slate-100 px-2 py-0.5 rounded-full font-bold text-slate-600">0/3 критерий</span>
+                    </div>
+                    <div id="result-text-1" class="text-sm text-slate-400 italic bg-slate-50/50 p-3 rounded-xl border border-dashed border-slate-200 min-h-[100px] whitespace-pre-wrap">
+                        Топ әлі жауап жіберген жоқ...
+                    </div>
+                </div>
+
+                <!-- 2-Топтың бақылауы -->
+                <div class="bg-white/80 border border-slate-200 rounded-2xl p-4 transition duration-300">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-sm font-bold text-indigo-600">🎨 «ГРАФИКА» топ нәтижесі</span>
+                        <span id="score-badge-2" class="text-xs bg-slate-100 px-2 py-0.5 rounded-full font-bold text-slate-600">0/3 критерий</span>
+                    </div>
+                    <div id="result-text-2" class="text-sm text-slate-400 italic bg-slate-50/50 p-3 rounded-xl border border-dashed border-slate-200 min-h-[100px] whitespace-pre-wrap">
+                        Топ әлі жауап жіберген жоқ...
+                    </div>
+                </div>
+
+                <!-- 3-Топтың бақылауы -->
+                <div class="bg-white/80 border border-slate-200 rounded-2xl p-4 transition duration-300">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-sm font-bold text-violet-600">🎬 «ВИДЕО» топ нәтижесі</span>
+                        <span id="score-badge-3" class="text-xs bg-slate-100 px-2 py-0.5 rounded-full font-bold text-slate-600">0/3 критерий</span>
+                    </div>
+                    <div id="result-text-3" class="text-sm text-slate-400 italic bg-slate-50/50 p-3 rounded-xl border border-dashed border-slate-200 min-h-[100px] whitespace-pre-wrap">
+                        Топ әлі жауап жіберген жоқ...
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ТӨМЕНГІ ДЕРЕКТЕР (FOOTER) -->
+        <footer class="text-center text-slate-400 text-xs py-4">
+            <p>© Threads әдістемесімен топтық жұмыс порталы. Информатика пәніне арналған сабақ құралы.</p>
+        </footer>
+
+    </div>
+
+    <!-- УАҚЫТ БІТКЕНДЕГІ FULLSCREEN MODAL -->
+    <div id="timeOutModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full text-center shadow-2xl border border-white/20 transform scale-95 transition-transform duration-300">
+            <div class="text-6xl mb-4 animate-bounce">🚨</div>
+            <h2 class="text-3xl font-black text-rose-600 tracking-wider mb-2">УАҚЫТ БІТТІ!</h2>
+            <p class="text-slate-500 mb-6">7 минуттық топтық талқылау және зерттеу уақыты аяқталды. Жауаптарымызды тексеруге дайындалайық.</p>
+            <button onclick="closeModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-2xl shadow-lg hover:shadow-indigo-500/30 transition transform hover:-translate-y-0.5">
+                Тексеруге дайынбыз
+            </button>
+        </div>
+    </div>
+
+    <!-- ХАБАРЛАМА (Toast Notification) -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-950 text-white text-xs font-semibold py-3 px-5 rounded-2xl shadow-2xl z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-2">
+        <span id="toast-icon">✨</span>
+        <span id="toast-message">Хабарлама</span>
+    </div>
+
+    <script>
+        // Таймер айнымалылары
+        let totalSeconds = 7 * 60; // 7 минут
+        let timerInterval = null;
+        let isTimerRunning = false;
+
+        // Мемлекеттер және деректерді сақтау объектісі
+        const groupScores = { 1: 0, 2: 0, 3: 0 };
+        const groupAnswers = { 1: "", 2: "", 3: "" };
+
+        // Бастапқы уақытта таймерді автоматты түрде қосу
+        window.onload = function() {
+            startTimer();
+            // Ескі сақталған деректер болса қалпына келтіру
+            loadFromLocalStorage();
+        }
+
+        // Кері санақты іске қосу функциясы
+        function startTimer() {
+            if (isTimerRunning) return;
+            isTimerRunning = true;
+            document.getElementById('timerIcon').innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.75 5.25v13.5m-7.5-13.5v13.5"></path>'; // Pause icon
+            
+            timerInterval = setInterval(() => {
+                if (totalSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    isTimerRunning = false;
+                    showTimeOutModal();
+                } else {
+                    totalSeconds--;
+                    updateTimerDisplay();
+                }
+            }, 1000);
+        }
+
+        // Кері санақты тоқтату функциясы
+        function pauseTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            document.getElementById('timerIcon').innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>'; // Play icon
+        }
+
+        // Таймер дисплейін жаңарту
+        function updateTimerDisplay() {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            const timerEl = document.getElementById('timer');
+            
+            timerEl.innerText = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Соңғы 1 минут қалғанда қызыл түсті жыпылықтау
+            if (totalSeconds <= 60) {
+                timerEl.classList.add('animate-pulse');
+            } else {
+                timerEl.classList.remove('animate-pulse');
+            }
+        }
+
+        // Таймерді тоқтату/қосу батырмасының оқиғасы
+        document.getElementById('toggleTimerBtn').addEventListener('click', () => {
+            if (isTimerRunning) {
+                pauseTimer();
+                showToast("⏱️ Таймер тоқтатылды!", "ℹ️");
+            } else {
+                startTimer();
+                showToast("⏱️ Таймер қайта іске қосылды!", "▶️");
+            }
+        });
+
+        // Иконкаларды басқандағы анимация (glowing animation)
+        function animateIcon(button) {
+            button.classList.add('clicked');
+            showToast("✨ Тақырып белсендірілді!", "💡");
+            setTimeout(() => {
+                button.classList.remove('clicked');
+            }, 1000);
+        }
+
+        // Прогресс барын және ұпайды жаңарту
+        function updateProgress(groupId) {
+            const checkboxes = document.querySelectorAll(`.todo-${groupId}`);
+            let completedCount = 0;
+            
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    completedCount++;
+                }
+            });
+
+            groupScores[groupId] = completedCount;
+
+            // Ұпай мәтінін жаңарту
+            document.getElementById(`score-${groupId}`).innerText = `${completedCount}/3 ұпай`;
+            
+            // Бақылау панеліндегі белгіні жаңарту
+            const scoreBadge = document.getElementById(`score-badge-${groupId}`);
+            if (scoreBadge) {
+                scoreBadge.innerText = `${completedCount}/3 критерий`;
+                if (completedCount === 3) {
+                    scoreBadge.className = "text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold";
+                } else if (completedCount > 0) {
+                    scoreBadge.className = "text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold";
+                } else {
+                    scoreBadge.className = "text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold";
+                }
+            }
+
+            // Прогресс сызығын жаңарту
+            const percentage = (completedCount / 3) * 100;
+            document.getElementById(`progress-bar-1` && `progress-bar-${groupId}`).style.width = `${percentage}%`;
+
+            // Карта түсін жасыл түске ауыстыру (Карточка толық орындалғанда)
+            const card = document.getElementById(`card-${groupId}`);
+            if (completedCount === 3) {
+                card.classList.add('completed-card');
+                showToast(`🎉 ${groupId}-Топ барлық критерийлерді орындады!`, "✅");
+            } else {
+                card.classList.remove('completed-card');
+            }
+        }
+
+        // Топтардың мұғалім режиміне өз нәтижелерін жіберу логикасы
+        function submitGroupData(groupId) {
+            const textarea = document.getElementById(`note-input-${groupId}`);
+            const answerText = textarea.value.trim();
+            const resultDisplay = document.getElementById(`result-text-${groupId}`);
+
+            if (!answerText) {
+                showToast("⚠️ Жауап өрісі бос. Мәтін жазыңыз!", "❌");
+                return;
+            }
+
+            // Сақтау
+            groupAnswers[groupId] = answerText;
+            
+            // Мұғалімнің экран бетіне шығару
+            resultDisplay.classList.remove('text-slate-400', 'italic');
+            resultDisplay.classList.add('text-slate-800');
+            resultDisplay.innerText = answerText;
+
+            // Сәнді рамка қосу
+            resultDisplay.parentElement.classList.add('ring-2', 'ring-emerald-500/30', 'bg-emerald-50/20');
+            
+            showToast(`🚀 ${groupId}-Топ жауапты сәтті жіберді!`, "✅");
+            
+            // Локальді сақтауға жазу
+            saveToLocalStorage();
+        }
+
+        // Мұғалім экранын тазарту
+        function clearDashboard() {
+            if(confirm("Мұғалім бақылау панеліндегі деректерді тазартуды растайсыз ба?")) {
+                for (let i = 1; i <= 3; i++) {
+                    // Checkbox-тарды өшіру
+                    const checkboxes = document.querySelectorAll(`.todo-${i}`);
+                    checkboxes.forEach(cb => cb.checked = false);
+                    updateProgress(i);
+
+                    // Жазбаларды өшіру
+                    document.getElementById(`note-input-${i}`).value = "";
+                    const resultDisplay = document.getElementById(`result-text-${i}`);
+                    resultDisplay.classList.add('text-slate-400', 'italic');
+                    resultDisplay.classList.remove('text-slate-800');
+                    resultDisplay.innerText = "Топ әлі жауап жіберген жоқ...";
+                    resultDisplay.parentElement.classList.remove('ring-2', 'ring-emerald-500/30', 'bg-emerald-50/20');
+                }
+                localStorage.clear();
+                showToast("🔄 Барлық нәтижелер қалпына келтірілді!", "🗑️");
+            }
+        }
+
+        // Локальді деректер қоймасына сақтау
+        function saveToLocalStorage() {
+            const dataToSave = {
+                groupAnswers,
+                groupScores,
+                totalSeconds
+            };
+            localStorage.setItem('threads_lesson_data', JSON.stringify(dataToSave));
+        }
+
+        // Локальді деректерді жүктеу
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('threads_lesson_data');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    
+                    // Уақытты жаңарту
+                    totalSeconds = data.totalSeconds;
+                    updateTimerDisplay();
+
+                    // Деректерді жүктеу
+                    for (let i = 1; i <= 3; i++) {
+                        if (data.groupAnswers[i]) {
+                            document.getElementById(`note-input-${i}`).value = data.groupAnswers[i];
+                            
+                            // Мұғалім бақылауына шығару
+                            const resultDisplay = document.getElementById(`result-text-${i}`);
+                            resultDisplay.classList.remove('text-slate-400', 'italic');
+                            resultDisplay.classList.add('text-slate-800');
+                            resultDisplay.innerText = data.groupAnswers[i];
+                            resultDisplay.parentElement.classList.add('ring-2', 'ring-emerald-500/30', 'bg-emerald-50/20');
+                        }
+                    }
+                } catch (e) {
+                    console.error("Сақталған деректерді оқу қателігі", e);
+                }
+            }
+        }
+
+        // Нәтижелерді Текст немесе Басып шығару (Export/Screenshot) форматында сақтау
+        function exportResults() {
+            let exportText = `==================================================\n`;
+            exportText += `THREADS ӘДІСІ - ТОПТЫҚ ЖҰМЫС НӘТИЖЕЛЕРІ\n`;
+            exportText += `Информатика сабағы: Мультимедиалық технологиялар\n`;
+            exportText += `Күні: ${new Date().toLocaleDateString()}\n`;
+            exportText += `==================================================\n\n`;
+
+            const groupNames = { 1: "АУДИО ТОБЫ", 2: "ГРАФИКА ТОБЫ", 3: "ВИДЕО ТОБЫ" };
+
+            for (let i = 1; i <= 3; i++) {
+                exportText += `[+] ${groupNames[i]}\n`;
+                exportText += `Ұпай саны: ${groupScores[i]}/3\n`;
+                exportText += `Топтың жіберген жауабы:\n`;
+                exportText += `--------------------------------------------------\n`;
+                exportText += `${groupAnswers[i] || 'Жауап жіберілмеді.'}\n`;
+                exportText += `==================================================\n\n`;
+            }
+
+            // Мәтінді жүктеуге дайындау
+            const blob = new Blob([exportText], { type: 'text/plain;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `Threads_Сабақ_Нәтижесі_${new Date().toISOString().slice(0,10)}.txt`;
+            link.click();
+            showToast("💾 Файл сәтті жүктелді!", "💾");
+        }
+
+        // Таймер біткенде модальды терезені көрсету
+        function showTimeOutModal() {
+            const modal = document.getElementById('timeOutModal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('div').classList.remove('scale-95');
+            }, 10);
+            pauseTimer();
+        }
+
+        // Модальды жабу
+        function closeModal() {
+            const modal = document.getElementById('timeOutModal');
+            modal.classList.add('opacity-0');
+            modal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+            showToast("🔍 Тексеріс басталды!", "👩‍🏫");
+        }
+
+        // Toast Хабарлама көрсету жүйесі
+        function showToast(message, icon = "✨") {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-icon').innerText = icon;
+            document.getElementById('toast-message').innerText = message;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

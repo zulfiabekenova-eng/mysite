@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мультимедианы енгізу: Инновациялық бағалау</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Қазақша кириллицаны жақсы қолдайтын Montserrat шрифті -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sky-dark: #0369a1;    /* Тереңірек аспан көк */
+            --sky-primary: #0284c7; /* Негізгі аспан көк */
+            --sky-light: #e0f2fe;   /* Ақшыл аспан көк */
+            --sky-accent: #0ea5e9;  /* Жарқын аспан көк */
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #bae6fd 100%);
+            min-height: 100vh;
+            color: #0f172a; /* Қараңғы мәтін контраст үшін */
+            overflow-x: hidden;
+        }
+
+        /* Анимацияланған градиент мәтін */
+        .gradient-text {
+            background: linear-gradient(90deg, #0369a1, #0284c7, #025087, #0369a1);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 5s linear infinite;
+        }
+
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        /* Нәзік Glassmorphism ақшыл фоны */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 20px 40px -15px rgba(14, 165, 233, 0.15);
+        }
+
+        /* Ақ карточкаларға арналған стиль */
+        .white-card {
+            background: #ffffff;
+            box-shadow: 0 25px 50px -12px rgba(14, 165, 233, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .input-style {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            color: #0f172a;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .input-style:focus {
+            background: #ffffff;
+            border-color: var(--sky-primary);
+            outline: none;
+            box-shadow: 0 0 20px rgba(2, 132, 199, 0.15);
+        }
+
+        /* Аспан-көк неонды батырма стилі */
+        .btn-accent {
+            background: linear-gradient(135deg, var(--sky-accent), var(--sky-primary));
+            color: #ffffff;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 25px rgba(14, 165, 233, 0.3);
+        }
+
+        .btn-accent:hover {
+            background: linear-gradient(135deg, var(--sky-primary), var(--sky-dark));
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(3, 105, 161, 0.4);
+        }
+
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(1.5deg); }
+        }
+
+        .stagger-fade-in {
+            animation: fadeIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%230284c7'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1rem;
+        }
+
+        .score-item {
+            transition: all 0.3s ease;
+            border: 1px solid rgba(2, 132, 199, 0.08);
+        }
+
+        .score-item:hover {
+            transform: scale(1.01) translateX(4px);
+            box-shadow: 0 12px 24px rgba(2, 132, 199, 0.08);
+            border-color: rgba(2, 132, 199, 0.2);
+        }
+
+        .custom-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex items-center justify-center">
+
+    <!-- Фондағы нәзік ақшыл-көк шарикті эффектілер -->
+    <div class="fixed top-[-10%] left-[-5%] w-[500px] h-[500px] bg-sky-300 rounded-full blur-[140px] opacity-30 pointer-events-none"></div>
+    <div class="fixed bottom-[-10%] right-[-5%] w-[400px] h-[400px] bg-blue-300 rounded-full blur-[120px] opacity-30 pointer-events-none"></div>
+
+    <div class="max-w-xl w-full relative">
+        
+        <!-- Header -->
+        <div class="text-center mb-10 stagger-fade-in">
+            <div class="inline-block p-4 bg-white/60 rounded-3xl mb-4 float-animation border border-white/80 shadow-sm">
+                <svg class="w-12 h-12 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+            </div>
+            <h1 class="text-2xl md:text-4xl font-black tracking-tight mb-3">
+                <span class="gradient-text uppercase">Мультимедианы енгізу</span>
+            </h1>
+            <p class="text-sky-800 font-bold uppercase tracking-[0.4em] text-[10px] mb-6 opacity-90">Бағалау парағы</p>
+            
+            <div id="score-counter" class="inline-flex items-center glass-card px-10 py-4 rounded-[2rem] border-white">
+                <span class="text-sky-800 text-xs font-black mr-4 tracking-tighter opacity-80">ЖАЛПЫ БАЛЛ:</span>
+                <span id="display-total" class="text-4xl font-black text-sky-600">0</span>
+                <span class="text-sky-800 text-2xl font-bold ml-1 opacity-40">/ 10</span>
+            </div>
+        </div>
+
+        <!-- Main Container Area -->
+        <div id="main-container" class="relative">
+            
+            <!-- Start Screen Card (White) -->
+            <div id="start-screen" class="white-card rounded-[3rem] p-8 md:p-12 space-y-10 stagger-fade-in">
+                <div class="text-center">
+                    <h2 class="text-3xl font-black text-slate-900 mb-3 tracking-tight">Қош келдіңіз!</h2>
+                    <p class="text-slate-500 font-medium leading-relaxed">Сабақты бастау үшін аты-жөніңізді жазыңыз:</p>
+                </div>
+                
+                <div class="space-y-6">
+                    <input type="text" id="student-name" placeholder="Мысалы: Аманжол Азамат" 
+                        class="w-full input-style p-6 rounded-2xl text-xl font-bold text-center">
+                    
+                    <button onclick="startApp()" class="w-full btn-accent py-6 rounded-2xl font-black text-xl tracking-widest active:scale-95 uppercase">
+                        Бастау
+                    </button>
+                </div>
+            </div>
+
+            <!-- Assessment Form -->
+            <div id="assessment-form" class="hidden space-y-4 stagger-fade-in">
+                <!-- 1. Үй тапсырмасы -->
+                <div class="score-item flex items-center justify-between p-5 rounded-3xl bg-white shadow-md">
+                    <div class="flex items-center space-x-5">
+                        <div class="w-12 h-12 flex items-center justify-center bg-sky-100 rounded-2xl text-sky-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm">Үй тапсырмасы</h3>
+                            <p class="text-[10px] text-sky-600 uppercase tracking-widest font-bold">Өткенді қайталау</p>
+                        </div>
+                    </div>
+                    <select onchange="updateScore()" id="score1" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 font-black text-sky-800 focus:border-sky-400 outline-none w-24 text-center">
+                        <option value="0">0 б</option>
+                        <option value="1">1 б</option>
+                    </select>
+                </div>
+
+                <!-- 2. Топтық жұмыс -->
+                <div class="score-item flex items-center justify-between p-5 rounded-3xl bg-white shadow-md">
+                    <div class="flex items-center space-x-5">
+                        <div class="w-12 h-12 flex items-center justify-center bg-blue-100 rounded-2xl text-blue-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm">Топтық жұмыс</h3>
+                            <p class="text-[10px] text-sky-600 uppercase tracking-widest font-bold">Ынтымақтастық</p>
+                        </div>
+                    </div>
+                    <select onchange="updateScore()" id="score2" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 font-black text-sky-800 focus:border-sky-400 outline-none w-24 text-center">
+                        <option value="0">0 б</option>
+                        <option value="1">1 б</option>
+                        <option value="2">2 б</option>
+                        <option value="3">3 б</option>
+                    </select>
+                </div>
+
+                <!-- 3. Жұптық жұмыс -->
+                <div class="score-item flex items-center justify-between p-5 rounded-3xl bg-white shadow-md">
+                    <div class="flex items-center space-x-5">
+                        <div class="w-12 h-12 flex items-center justify-center bg-indigo-100 rounded-2xl text-indigo-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm">Жұптық жұмыс</h3>
+                            <p class="text-[10px] text-sky-600 uppercase tracking-widest font-bold">Талдау</p>
+                        </div>
+                    </div>
+                    <select onchange="updateScore()" id="score3" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 font-black text-sky-800 focus:border-sky-400 outline-none w-24 text-center">
+                        <option value="0">0 б</option>
+                        <option value="1">1 б</option>
+                        <option value="2">2 б</option>
+                        <option value="3">3 б</option>
+                    </select>
+                </div>
+
+                <!-- 4. Тәжірибелік жұмыс -->
+                <div class="score-item flex items-center justify-between p-5 rounded-3xl bg-white shadow-md">
+                    <div class="flex items-center space-x-5">
+                        <div class="w-12 h-12 flex items-center justify-center bg-emerald-100 rounded-2xl text-emerald-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm">Практика</h3>
+                            <p class="text-[10px] text-sky-600 uppercase tracking-widest font-bold">Компьютерде орындау</p>
+                        </div>
+                    </div>
+                    <select onchange="updateScore()" id="score4" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 font-black text-sky-800 focus:border-sky-400 outline-none w-24 text-center">
+                        <option value="0">0 б</option>
+                        <option value="1">1 б</option>
+                        <option value="2">2 б</option>
+                    </select>
+                </div>
+
+                <!-- 5. Бекіту -->
+                <div class="score-item flex items-center justify-between p-5 rounded-3xl bg-white shadow-md">
+                    <div class="flex items-center space-x-5">
+                        <div class="w-12 h-12 flex items-center justify-center bg-amber-100 rounded-2xl text-amber-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-sm">Бекіту</h3>
+                            <p class="text-[10px] text-sky-600 uppercase tracking-widest font-bold">Сұрақ-жауап</p>
+                        </div>
+                    </div>
+                    <select onchange="updateScore()" id="score5" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 font-black text-sky-800 focus:border-sky-400 outline-none w-24 text-center">
+                        <option value="0">0 б</option>
+                        <option value="1">1 б</option>
+                    </select>
+                </div>
+
+                <button onclick="finishAndSend()" class="w-full mt-8 btn-accent py-6 rounded-2xl font-black text-lg flex items-center justify-center uppercase tracking-widest">
+                    Аяқтау және жіберу
+                    <svg class="w-6 h-6 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </button>
+            </div>
+
+            <!-- Result Screen (Glassmorphism for Premium Feel) -->
+            <div id="result-screen" class="hidden glass-card rounded-[3rem] p-12 text-center stagger-fade-in border-sky-200 shadow-2xl">
+                <div class="text-8xl mb-8 float-animation">💎</div>
+                <h2 class="text-3xl font-black text-sky-900 mb-3" id="final-name">-</h2>
+                <div class="inline-block glass-card border-sky-300 px-16 py-10 rounded-[3rem] my-8 shadow-[0_15px_40px_rgba(14,165,233,0.15)] bg-white/80">
+                    <span class="text-7xl font-black text-sky-600" id="final-score">0</span>
+                    <span class="text-2xl text-sky-800 font-bold ml-2 opacity-40">/ 10</span>
+                </div>
+                <p class="text-slate-600 font-medium mb-12 max-w-xs mx-auto">Керемет! Сіздің бағаңыз Зулфия мұғалімге WhatsApp арқылы жіберілді.</p>
+                
+                <button onclick="location.reload()" class="px-12 py-4 bg-white/80 text-sky-800 font-bold hover:bg-white hover:text-sky-900 transition-all border border-sky-200 rounded-full text-xs uppercase tracking-widest shadow-sm">
+                    Қайта бастау
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Modal -->
+    <div id="modal" class="custom-modal">
+        <div class="white-card p-10 rounded-[2.5rem] max-w-xs w-full text-center border-sky-100 shadow-2xl">
+            <div class="text-5xl mb-6">⌨️</div>
+            <p id="modal-text" class="text-slate-800 font-bold text-lg mb-8 leading-relaxed">Есіміңізді жазуды ұмытпаңыз!</p>
+            <button onclick="closeModal()" class="w-full btn-accent py-4 rounded-2xl font-black uppercase tracking-wider">Жалғастыру</button>
+        </div>
+    </div>
+
+    <script>
+        let studentName = "";
+        let total = 0;
+        const teacherPhone = "77768664666";
+
+        function showModal(text) {
+            document.getElementById('modal-text').innerText = text;
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        function startApp() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            if (!nameInput) {
+                showModal("Нәтижені тіркеу үшін есіміңізді жазыңыз!");
+                return;
+            }
+            studentName = nameInput;
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('assessment-form').classList.remove('hidden');
+            document.getElementById('assessment-form').classList.add('stagger-fade-in');
+        }
+
+        function updateScore() {
+            const scores = ['score1', 'score2', 'score3', 'score4', 'score5']
+                .map(id => parseInt(document.getElementById(id).value) || 0);
+            
+            total = scores.reduce((a, b) => a + b, 0);
+            
+            const display = document.getElementById('display-total');
+            display.innerText = total;
+            
+            // Анимациялық эффект
+            display.style.transform = "scale(1.4)";
+            display.style.color = "#0369a1";
+            setTimeout(() => {
+                display.style.transform = "scale(1)";
+                display.style.color = "#0284c7";
+            }, 300);
+        }
+
+        function finishAndSend() {
+            const s = id => document.getElementById(id).value;
+            
+            const report = `💎 *ЖАҢА НӘТИЖЕ: МУЛЬТИМЕДИAНЫ ЕНГІЗУ* 💎
+━━━━━━━━━━━━━━━━
+👤 *ОҚУШЫ:* ${studentName}
+📅 *КҮНІ:* ${new Date().toLocaleDateString('kk-KZ')}
+
+📊 *КӨРСЕТКІШТЕР:*
+• Үй тапсырмасы: ${s('score1')} б
+• Топтық жұмыс: ${s('score2')} б
+• Жұптық жұмыс: ${s('score3')} б
+• Практика: ${s('score4')} б
+• Бекіту: ${s('score5')} б
+━━━━━━━━━━━━━━━━
+🏆 *ЖАЛПЫ БАЛЛ: ${total} / 10*
+━━━━━━━━━━━━━━━━`;
+
+            const waUrl = `https://wa.me/${teacherPhone}?text=${encodeURIComponent(report)}`;
+            
+            document.getElementById('assessment-form').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-name').innerText = studentName;
+            document.getElementById('final-score').innerText = total;
+
+            setTimeout(() => {
+                window.open(waUrl, '_blank');
+            }, 800);
+        }
+    </script>
+</body>
+</html>

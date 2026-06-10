@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Жұптық жұмыс - HTML Мультимедиа</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Қазақ тілін толық қолдайтын қаріптерді импорттау */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Нәзік әрі таза ақшыл аспан-көк (Sky Blue) градиенті */
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 40%, #bae6fd 100%);
+            color: #1e293b;
+            min-height: 100vh;
+            font-size: 1.1rem;
+            background-attachment: fixed;
+        }
+
+        .task-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 32px;
+            color: #1e293b;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 20px 50px -15px rgba(14, 165, 233, 0.15), 0 0 0 1px rgba(14, 165, 233, 0.05);
+            backdrop-filter: blur(20px);
+        }
+
+        .animated-gradient-title {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(90deg, #0284c7, #0369a1, #0284c7, #0f172a);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 4s linear infinite;
+            font-style: normal !important;
+            display: inline-block;
+            filter: drop-shadow(0 2px 4px rgba(2, 132, 199, 0.1));
+        }
+
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        .header-glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(16px);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 10px 30px -10px rgba(14, 165, 233, 0.1);
+            border-radius: 24px;
+        }
+
+        .drag-item {
+            cursor: grab;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 1.05rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .drag-item:active { cursor: grabbing; transform: scale(0.95); }
+        .drag-item:hover {
+            border-color: #38bdf8;
+            box-shadow: 0 10px 15px -3px rgba(14, 165, 233, 0.1);
+        }
+        
+        .drop-zone {
+            min-height: 220px;
+            transition: all 0.3s ease;
+            border: 3px dashed #cbd5e1;
+            background: rgba(248, 250, 252, 0.6);
+        }
+        .drop-zone.over {
+            background: #f0f9ff;
+            border-color: #0284c7;
+            border-style: solid;
+            box-shadow: inset 0 4px 12px rgba(14, 165, 233, 0.08);
+        }
+
+        .hidden-task { display: none; }
+
+        input[type="text"] {
+            background: #ffffff;
+            border: 3px solid #cbd5e1;
+            color: #1e293b;
+            transition: all 0.3s ease;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        input[type="text"]:focus {
+            border-color: #0284c7;
+            outline: none;
+            box-shadow: 0 0 0 6px rgba(2, 132, 199, 0.15);
+        }
+
+        .step-btn {
+            background: rgba(255, 255, 255, 0.6);
+            color: #0369a1;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.05rem;
+            padding: 0.85rem 1.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+        .step-btn:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-1px);
+        }
+        .step-btn.active {
+            background: #0284c7;
+            color: white;
+            border: 2px solid #0284c7;
+            box-shadow: 0 10px 20px -5px rgba(2, 132, 199, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .success-checkmark {
+            display: none;
+            color: #10b981;
+            font-size: 1.2rem;
+        }
+
+        .descriptor-box {
+            background-color: #f0f9ff;
+            border-left: 6px solid #0284c7;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0 16px 16px 0;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 6px -1px rgba(14, 165, 233, 0.05);
+        }
+
+        .mockup-frame {
+            background: #ffffff;
+            border: 3px solid #e2e8f0;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            gap: 15px;
+            padding: 15px;
+            height: 100%;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+        .mockup-error-video {
+            background: #0f172a;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            text-align: center;
+            border: 3px solid #f87171;
+            height: 180px;
+            flex: 2;
+            border-radius: 8px;
+        }
+        .mockup-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 10px;
+            text-align: center;
+        }
+        .mockup-error-img {
+            flex: 1;
+            border: 3px dashed #fca5a5;
+            background-color: #fef2f2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ef4444;
+            font-size: 12px;
+            font-weight: 900;
+            height: 120px;
+            border-radius: 8px;
+        }
+        
+        .score-badge {
+            background: #0284c7;
+            color: #ffffff;
+            padding: 8px 20px;
+            border-radius: 14px;
+            font-weight: 900;
+            font-size: 1.3rem;
+            box-shadow: 0 6px 15px rgba(2, 132, 199, 0.2);
+        }
+
+        .check-btn {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: white;
+            padding: 0.75rem 2.5rem;
+            border-radius: 16px;
+            font-weight: 900;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px -4px rgba(2, 132, 199, 0.3);
+        }
+        .check-btn:hover {
+            background: linear-gradient(135deg, #0369a1, #1d4ed8);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -4px rgba(2, 132, 199, 0.4);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Header & Timer Section -->
+    <header class="max-w-7xl mx-auto mb-10 flex flex-col md:flex-row justify-between items-center gap-6">
+        <div class="flex items-center gap-6">
+            <div class="p-4 bg-white text-[#0284c7] rounded-2xl shadow-xl border-2 border-white">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-4xl md:text-5xl font-black tracking-tight uppercase animated-gradient-title leading-none">Жұптық жұмыс</h1>
+            </div>
+        </div>
+
+        <div class="header-glass px-6 py-4 flex items-center gap-6">
+            <div class="flex flex-col items-center">
+                <span class="text-[10px] font-black uppercase text-slate-500 mb-1">Ұпай жинау</span>
+                <div id="score-display" class="score-badge italic">0 / 3</div>
+            </div>
+            <div class="h-12 w-[2px] bg-slate-300/60"></div>
+            <div id="timer-display" class="text-4xl font-black text-slate-800 tracking-tighter">05:00</div>
+            <div class="flex gap-2">
+                <button id="timer-btn" onclick="toggleTimer()" class="p-2.5 hover:bg-white/80 rounded-xl transition border border-slate-300/50 bg-white/40 text-slate-700">
+                    <svg id="timer-icon" class="w-7 h-7" fill="currentColor" viewBox="0 0 20 20"><path d="M4.5 3.5A.5.5 0 015 3h10a.5.5 0 01.5.5v13a.5.5 0 01-.5.5H5a.5.5 0 01-.5-.5v-13z"></path></svg>
+                </button>
+                <button onclick="resetTimer()" class="p-2.5 hover:bg-white/80 rounded-xl transition border border-slate-300/50 bg-white/40 text-slate-700">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto">
+        <nav class="flex flex-wrap justify-center gap-4 mb-8">
+            <button onclick="showTask(1)" id="btn-1" class="step-btn active rounded-[20px] font-black uppercase tracking-wider flex items-center gap-3">
+                <span>1. Топтастыру</span>
+                <span id="badge-1" class="success-checkmark">●</span>
+            </button>
+            <button onclick="showTask(2)" id="btn-2" class="step-btn rounded-[20px] font-black uppercase tracking-wider flex items-center gap-3">
+                <span>2. Сәйкестендіру</span>
+                <span id="badge-2" class="success-checkmark">●</span>
+            </button>
+            <button onclick="showTask(3)" id="btn-3" class="step-btn rounded-[20px] font-black uppercase tracking-wider flex items-center gap-3">
+                <span>3. Қатемен жұмыс</span>
+                <span id="badge-3" class="success-checkmark">●</span>
+            </button>
+        </nav>
+
+        <!-- TASK 1 -->
+        <section id="task-1" class="task-section animate-in fade-in duration-500">
+            <div class="task-container p-6 md:p-10">
+                <div class="mb-6 border-b-2 border-slate-100 pb-4">
+                    <h2 class="text-3xl md:text-4xl font-black mb-3 uppercase text-[#0284c7]">Тапсырма 1: Элементтерді жіктеу</h2>
+                    <p class="text-slate-900 font-bold text-2xl mb-4">HTML мультимедиа элементтерін тиісті бағандарға орналастырыңыз.</p>
+                    
+                    <div class="descriptor-box">
+                        <h4 class="text-lg font-black text-[#0284c7] uppercase mb-2 tracking-widest">Дескриптор:</h4>
+                        <ul class="text-xl text-slate-700 font-bold space-y-1 list-disc list-inside">
+                            <li>HTML тегтерін анықтай алады;</li>
+                            <li>Тегтердің атрибуттарын анықтай алады;</li>
+                            <li>Атрибуттың мәндерін анықтай алады.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div id="drag-items-pool" class="flex flex-wrap gap-4 p-8 bg-slate-50 rounded-3xl mb-8 min-h-[120px] border-3 border-slate-200 shadow-inner"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="drop-zone rounded-[32px] p-8 flex flex-col gap-4 border-slate-300" data-type="tag">
+                        <h3 class="text-sky-700 font-black uppercase text-2xl tracking-widest text-center border-b-2 border-sky-100 pb-3 mb-1">ТЕГТЕР</h3>
+                        <div class="content flex flex-col gap-3"></div>
+                    </div>
+                    <div class="drop-zone rounded-[32px] p-8 flex flex-col gap-4 border-slate-300" data-type="attribute">
+                        <h3 class="text-emerald-700 font-black uppercase text-2xl tracking-widest text-center border-b-2 border-emerald-100 pb-3 mb-1">АТРИБУТТАР</h3>
+                        <div class="content flex flex-col gap-3"></div>
+                    </div>
+                    <div class="drop-zone rounded-[32px] p-8 flex flex-col gap-4 border-slate-300" data-type="value">
+                        <h3 class="text-amber-700 font-black uppercase text-2xl tracking-widest text-center border-b-2 border-amber-100 pb-3 mb-1">МӘНДЕРІ</h3>
+                        <div class="content flex flex-col gap-3"></div>
+                    </div>
+                </div>
+
+                <div class="mt-10 flex justify-center">
+                    <button onclick="checkTask1()" class="check-btn">Тексеру</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TASK 2 -->
+        <section id="task-2" class="task-section hidden-task animate-in fade-in duration-500">
+            <div class="task-container p-6 md:p-10">
+                <div class="mb-8 border-b-2 border-slate-100 pb-4">
+                    <h2 class="text-3xl md:text-4xl font-black mb-3 uppercase text-[#0284c7]">Тапсырма 2: Сәйкестендіру</h2>
+                    <p class="text-slate-900 font-bold text-2xl mb-4">HTML коды мен оның қызметін дұрыс сәйкестендіріңіз.</p>
+
+                    <div class="descriptor-box">
+                        <h4 class="text-lg font-black text-[#0284c7] uppercase mb-2 tracking-widest">Дескриптор:</h4>
+                        <ul class="text-xl text-slate-700 font-bold space-y-1 list-disc list-inside">
+                            <li>HTML коды мен оның қызметін сәйкестендіре алады;</li>
+                            <li>Мультимедиалық тегтердің қасиеттерін ажырата алады.</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto rounded-3xl border-4 border-slate-900 shadow-lg">
+                    <table class="w-full text-left border-collapse border-hidden">
+                        <thead class="bg-slate-900 text-white">
+                            <tr>
+                                <th class="p-6 font-black uppercase text-lg tracking-widest">HTML Код</th>
+                                <th class="p-6 font-black uppercase text-lg tracking-widest">Қызметі</th>
+                            </tr>
+                        </thead>
+                        <tbody id="matching-table-body" class="text-xl bg-white"></tbody>
+                    </table>
+                </div>
+
+                <div class="mt-10 flex justify-center">
+                    <button onclick="checkTask2()" class="check-btn">Тексеру</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TASK 3 -->
+        <section id="task-3" class="task-section hidden-task animate-in fade-in duration-500">
+            <div class="task-container p-6 md:p-10">
+                <div class="mb-10 border-b-2 border-slate-100 pb-4">
+                    <h2 class="text-3xl md:text-4xl font-black mb-6 uppercase text-[#0284c7]">Тапсырма 3: Қателерді түзету</h2>
+                    
+                    <div class="flex flex-col lg:flex-row gap-8 mb-10">
+                        <div class="flex-1 bg-amber-50/75 border-4 border-amber-200/60 p-8 rounded-[32px] shadow-sm">
+                            <h3 class="text-amber-800 font-black mb-4 uppercase text-xl tracking-widest">ТАПСЫРМА ШАРТЫ:</h3>
+                            <p class="text-slate-800 font-bold mb-6 text-xl">Төменде Абай Құнанбаевтың шығармашылығына арналған веб-парақшаның коды берілген. Алайда, парақшада екі үлкен техникалық мәселе бар:</p>
+                            <ul class="space-y-5 text-slate-900 font-bold text-xl">
+                                <li class="flex items-start gap-3">
+                                    <span class="text-red-600 font-black shrink-0">● Мәселе 1:</span>
+                                    <span>Видео өлшемі тым үлкен (экранды жауып тұр).</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <span class="text-red-600 font-black shrink-0">● Мәселе 2:</span>
+                                    <span>Сурет ашылмайды және оның орнына балама мәтін жоқ.</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="lg:w-1/3 bg-slate-50 p-6 rounded-[32px] border-4 border-slate-200">
+                            <h4 class="text-center text-xs font-black uppercase text-slate-500 mb-4 tracking-widest">Ағымдағы үлгі</h4>
+                            <div class="mockup-frame">
+                                <div class="mockup-error-video">
+                                    <div class="p-2">
+                                        <p class="font-black">Video (width=1000)</p>
+                                        <p class="mt-2 text-[10px] opacity-70">Абай Құнанбаев</p>
+                                    </div>
+                                </div>
+                                <div class="mockup-info">
+                                    <p class="font-black text-[14px] mb-1">Абай</p>
+                                    <p class="text-[8px] text-slate-400">Айттым сәлем...</p>
+                                    <div class="w-10 h-1.5 bg-sky-500 rounded-full mt-2"></div>
+                                </div>
+                                <div class="mockup-error-img">
+                                    <span class="italic tracking-tighter">ҚАТЕ</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="descriptor-box">
+                        <h4 class="text-lg font-black text-[#0284c7] uppercase mb-2 tracking-widest">Дескриптор:</h4>
+                        <ul class="text-xl text-slate-700 font-bold space-y-1 list-disc list-inside">
+                            <li>Видео өлшемін атрибут арқылы реттей алады;</li>
+                            <li>Тегтердің атрибуттарын анықтай алады;</li>
+                            <li>Техникалық қателерді түзете алады.</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="bg-slate-900 p-10 rounded-[32px] font-mono text-xl shadow-2xl border-4 border-slate-800 space-y-10">
+                    <div>
+                        <p class="text-slate-400 mb-4 font-black tracking-widest text-sm uppercase italic">// 1. Видео енін 400px етіп реттеңіз</p>
+                        <div class="flex flex-wrap items-center gap-5 text-blue-100">
+                            <span class="text-pink-500 font-black">&lt;video</span>
+                            <span>src="abay.mp4"</span>
+                            <input type="text" id="code-fix-1" class="px-6 py-3 rounded-xl bg-slate-800 border-4 border-slate-600 text-white w-72 font-black focus:border-sky-500" placeholder="атрибут='мән'">
+                            <span class="text-pink-500 font-black">&gt;&lt;/video&gt;</span>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-slate-400 mb-4 font-black tracking-widest text-sm uppercase italic">// 2. Сурет үшін балама мәтін (Абай портреті) қосыңыз</p>
+                        <div class="flex flex-wrap items-center gap-5 text-blue-100">
+                            <span class="text-pink-500 font-black">&lt;img</span>
+                            <span>src="portrait.jpg"</span>
+                            <input type="text" id="code-fix-2" class="px-6 py-3 rounded-xl bg-slate-800 border-4 border-slate-600 text-white w-72 font-black focus:border-sky-500" placeholder="атрибут='мән'">
+                            <span class="text-pink-500 font-black">&gt;</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-10 flex justify-center">
+                    <button onclick="checkTask3()" class="check-btn">Тексеру</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Feedback Modal -->
+    <div id="modal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-[1000] backdrop-blur-md p-4">
+        <div class="bg-white p-12 rounded-[2.5rem] max-w-md w-full text-center shadow-2xl border-b-[10px] border-[#0284c7]">
+            <div id="modal-icon" class="text-7xl mb-6"></div>
+            <h3 id="modal-title" class="text-3xl font-black mb-3 text-slate-900 uppercase"></h3>
+            <p id="modal-text" class="text-slate-600 font-bold mb-10 text-xl"></p>
+            <button onclick="closeModal()" class="w-full py-5 bg-[#0284c7] text-white rounded-2xl font-black uppercase tracking-widest hover:bg-sky-700 transition shadow-lg text-lg">Келесі</button>
+        </div>
+    </div>
+
+    <script>
+        let timeLeft = 300;
+        let timerRunning = false;
+        let timerInterval = null;
+        let draggedEl = null;
+        
+        let solvedCount = 0;
+        let solvedFlags = { 1: false, 2: false, 3: false };
+
+        const task1Data = {
+            tags: ["img", "audio", "video", "embed", "source"],
+            attributes: ["alt", "width", "autoplay", "controls", "src", "poster", "loop"],
+            values: ["100%", "center", "music.mp3", "video.mp4"]
+        };
+
+        const task2Data = [
+            { id: 1, code: '<img src="a.jpg" alt="Сурет">', correct: 'c' },
+            { id: 2, code: '<audio controls src="s.mp3">', correct: 'd' },
+            { id: 3, code: '<video autoplay loop>', correct: 'a' },
+            { id: 4, code: '<video poster="p.png">', correct: 'b' }
+        ];
+
+        const descriptions = {
+            a: 'Видео автоматты және шексіз ойнайды',
+            b: 'Видео басталғанша тұратын мұқаба суреті',
+            c: 'Сурет жүктелмесе шығатын балама мәтін',
+            d: 'Дыбыс басқару панелін шығару'
+        };
+
+        function toggleTimer() {
+            if (timerRunning) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                document.getElementById('timer-icon').innerHTML = '<path d="M4.5 3.5A.5.5 0 015 3h10a.5.5 0 01.5.5v13a.5.5 0 01-.5.5H5a.5.5 0 01-.5-.5v-13z"></path>';
+            } else {
+                timerRunning = true;
+                document.getElementById('timer-icon').innerHTML = '<path d="M5 4h3v12H5V4zm7 0h3v12h-3V4z"></path>';
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    updateTimerDisplay();
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        showModal("Уақыт бітті!", "Тапсырмаларды аяқтауға тырысыңыз.", "⏰");
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            timeLeft = 300;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(timeLeft / 60);
+            const s = timeLeft % 60;
+            document.getElementById('timer-display').textContent = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+        }
+
+        function showTask(num) {
+            document.querySelectorAll('.task-section').forEach(s => s.classList.add('hidden-task'));
+            document.getElementById(`task-${num}`).classList.remove('hidden-task');
+            document.querySelectorAll('.step-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`btn-${num}`).classList.add('active');
+        }
+
+        function initTask1() {
+            const pool = document.getElementById('drag-items-pool');
+            const allItems = [...task1Data.tags, ...task1Data.attributes, ...task1Data.values];
+            allItems.sort(() => Math.random() - 0.5);
+
+            allItems.forEach(text => {
+                const el = document.createElement('div');
+                el.className = 'drag-item px-6 py-4 rounded-2xl border-2 shadow-md uppercase';
+                el.draggable = true;
+                el.textContent = text;
+                el.addEventListener('dragstart', (e) => {
+                    draggedEl = el;
+                    e.dataTransfer.setData('text/plain', text);
+                    el.style.opacity = '0.5';
+                });
+                el.addEventListener('dragend', () => el.style.opacity = '1');
+                pool.appendChild(el);
+            });
+
+            document.querySelectorAll('#task-1 .drop-zone').forEach(zone => {
+                zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
+                zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+                zone.addEventListener('drop', e => {
+                    e.preventDefault();
+                    zone.classList.remove('over');
+                    zone.querySelector('.content').appendChild(draggedEl);
+                });
+            });
+        }
+
+        function checkTask1() {
+            let correct = 0;
+            let total = task1Data.tags.length + task1Data.attributes.length + task1Data.values.length;
+            document.querySelectorAll('#task-1 .drop-zone').forEach(zone => {
+                const type = zone.dataset.type;
+                zone.querySelectorAll('.drag-item').forEach(item => {
+                    if (task1Data[type + 's'].includes(item.textContent.toLowerCase())) {
+                        correct++;
+                        item.className = 'drag-item bg-emerald-50 text-emerald-700 border-4 border-emerald-400 px-6 py-4 rounded-2xl font-black shadow-md uppercase';
+                    } else {
+                        item.className = 'drag-item bg-red-50 text-red-700 border-4 border-red-400 px-6 py-4 rounded-2xl font-black shadow-md uppercase';
+                    }
+                });
+            });
+            if (correct === total) { markSolved(1); showModal("Керемет!", "1-тапсырма дұрыс орындалды!", "✅"); }
+            else { showModal("Қателіктер бар", `${correct} элемент дұрыс. Қайта көріңіз.`, "❌"); }
+        }
+
+        function initTask2() {
+            const body = document.getElementById('matching-table-body');
+            task2Data.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b-4 border-slate-100 hover:bg-slate-50 transition";
+                tr.innerHTML = `<td class="p-8 font-mono text-sky-800 font-black tracking-tight">${item.code.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</td>
+                    <td class="p-8"><select class="matching-select bg-white border-3 border-slate-200 rounded-2xl p-4 text-lg font-black text-slate-700 focus:border-sky-600 w-full" data-id="${item.id}">
+                        <option value="">Таңдаңыз...</option>${Object.keys(descriptions).map(key => `<option value="${key}">${descriptions[key]}</option>`).join('')}
+                    </select></td>`;
+                body.appendChild(tr);
+            });
+        }
+
+        function checkTask2() {
+            let correct = 0;
+            document.querySelectorAll('.matching-select').forEach(sel => {
+                const item = task2Data.find(x => x.id === parseInt(sel.dataset.id));
+                if (sel.value === item.correct) { correct++; sel.classList.add('border-emerald-500', 'bg-emerald-50'); }
+                else { sel.classList.add('border-red-500', 'bg-red-50'); }
+            });
+            if (correct === task2Data.length) { markSolved(2); showModal("Жарайсың!", "2-тапсырма сәтті аяқталды!", "🎯"); }
+            else { showModal("Қайта тексер", "Кейбір жауаптар қате.", "🧐"); }
+        }
+
+        function checkTask3() {
+            const val1 = document.getElementById('code-fix-1').value.toLowerCase().replace(/\s/g, '').replace(/"/g, "'");
+            const val2 = document.getElementById('code-fix-2').value.toLowerCase().replace(/\s/g, '').replace(/"/g, "'");
+            const is1Ok = val1.includes("width='400'") || val1.includes('width=400');
+            const is2Ok = val2.includes("alt='абай'") || val2.includes('alt=абай');
+            if (is1Ok && is2Ok) { markSolved(3); showModal("Жеңіс!", "Барлық тапсырма орындалды!", "🏆"); }
+            else { showModal("Қате", "Техникалық тапсырманы мұқият оқыңыз.", "⚠️"); }
+        }
+
+        function markSolved(num) {
+            if (!solvedFlags[num]) {
+                solvedFlags[num] = true;
+                solvedCount++;
+                document.getElementById('score-display').textContent = `${solvedCount} / 3`;
+                document.getElementById(`badge-${num}`).style.display = 'inline';
+                document.getElementById(`btn-${num}`).classList.add('ring-4', 'ring-emerald-400');
+            }
+        }
+
+        function showModal(title, text, icon) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-text').textContent = text;
+            document.getElementById('modal-icon').textContent = icon;
+            document.getElementById('modal').style.display = 'flex';
+        }
+        function closeModal() { document.getElementById('modal').style.display = 'none'; }
+        window.onload = () => { initTask1(); initTask2(); updateTimerDisplay(); };
+    </script>
+</body>
+</html>
